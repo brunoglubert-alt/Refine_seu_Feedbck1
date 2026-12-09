@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback Certo — Analisador de Feedback</title>
+<style>
+:root{--orange:#f47721;--navy:#132b45;--ink:#203044;--muted:#64748b;--bg:#f4f7fb;--line:#e2e8f0;--green:#16834a;--red:#c43d3d;--yellow:#a56a08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--navy),#244c70);color:white;padding:22px 18px}
+.wrap{max-width:980px;margin:auto}header .top{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:14px;background:var(--orange);display:grid;place-items:center;font-size:25px;font-weight:900}
+h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#dce8f2;font-size:13px}
+main{max-width:980px;margin:20px auto;padding:0 14px 40px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #18324b0a}
+h2{font-size:17px;margin:0 0 13px;color:var(--navy)}label{font-weight:700;font-size:13px;display:block;margin:0 0 7px}
+select,textarea,input[type=text]{width:100%;border:1px solid #cbd5e1;border-radius:11px;padding:12px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:150px;resize:vertical;line-height:1.5}select:focus,textarea:focus,input:focus{outline:3px solid #f4772130;border-color:var(--orange)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:7px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:750;cursor:pointer;background:var(--navy);color:white}.btn.orange{background:var(--orange)}.btn.light{background:#edf2f7;color:var(--navy)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{padding:10px 12px;background:#f1f5f9;border-radius:10px;color:#475569;font-size:13px;margin-top:10px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f8fafc;border:1px solid var(--line);padding:13px;border-radius:13px}.metric b{display:block;font-size:24px;color:var(--navy)}.metric span{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:#e8edf3;border-radius:20px;overflow:hidden;margin-top:12px}.progress>div{height:100%;width:0;background:var(--green);transition:width .3s}
+.transcript{line-height:1.85;white-space:pre-wrap;font-size:14px}.bad{background:#ffe1df;color:#8d2020;border-bottom:2px solid #c43d3d;border-radius:4px;padding:1px 2px}.good{background:#d9f7e5;color:#12613a;border-bottom:2px solid #16834a;border-radius:4px;padding:1px 2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.feedback{border-left:4px solid var(--orange);padding:10px 12px;background:#fff7ed;border-radius:8px;margin-top:10px;font-size:14px;line-height:1.5}
+ul{padding-left:20px;margin:8px 0}li{margin:6px 0;line-height:1.4}.hidden{display:none}.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 25px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.metric{padding:10px}.metric b{font-size:20px}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="logo">F</div><div><h1>Feedback Certo</h1><p>Grave, transcreva e confira se sua fala combina com o objetivo do feedback.</p></div></div></header>
+<main>
+<section class="panel">
+<h2>1. Escolha o objetivo da conversa</h2>
+<div class="grid">
+<div><label for="tipo">Tipo de feedback</label><select id="tipo">
+<option value="positivo">Positivo — reconhecer e motivar</option>
+<option value="construtivo">Construtivo — orientar melhoria</option>
+<option value="corretivo">Corretivo — corrigir uma conduta ou procedimento</option>
+<option value="avaliativo">Avaliativo — analisar resultados e desempenho</option>
+<option value="imediato">Imediato — orientar sobre algo recente</option>
+<option value="desenvolvimento">Desenvolvimento — apoiar crescimento profissional</option>
+<option value="360">360 graus — reunir diferentes perspectivas</option>
+<option value="reconhecimento">Reconhecimento — valorizar contribuição específica</option>
+<option value="reforco">Reforço — estimular a continuidade de uma boa prática</option>
+<option value="coaching">Coaching — estimular reflexão e autonomia</option>
+<option value="feedforward">Feedforward — combinar ações futuras</option>
+<option value="redirecionamento">Redirecionamento — ajustar foco e prioridades</option>
+<option value="entre_pares">Entre pares — troca respeitosa entre colegas</option>
+</select><div class="hint" id="objetivo"></div></div>
+<div><label for="colaborador">Colaborador (opcional)</label><input id="colaborador" type="text" placeholder="Nome ou identificação"></div>
+</div></section>
+<section class="panel">
+<h2>2. Grave sua fala ou digite a transcrição</h2>
+<div class="actions">
+<button class="btn orange" id="gravar">● Iniciar gravação</button>
+<button class="btn light" id="parar" disabled>Parar gravação</button>
+<button class="btn light" id="limpar">Limpar texto</button>
+</div>
+<div class="status" id="status">Pronto para começar. A gravação/transcrição depende do suporte do navegador e da permissão do microfone.</div>
+<label for="fala" style="margin-top:14px">Transcrição (você pode editar antes de analisar)</label>
+<textarea id="fala" placeholder="Fale usando o microfone ou escreva aqui o que pretende dizer ao colaborador..."></textarea>
+<div class="hint">Dica: descreva fatos observáveis, explique o impacto e combine próximos passos. Evite incluir dados pessoais sensíveis ou informações confidenciais.</div>
+<div class="actions"><button class="btn orange" id="analisar">Analisar meu feedback</button><button class="btn light" id="ouvir">🔊 Ouvir transcrição</button><button class="btn light" id="pararVoz">Parar voz</button></div>
+</section>
+<section class="panel hidden" id="resultado">
+<h2>3. Resultado da análise</h2>
+<div class="metrics">
+<div class="metric"><b id="nota">—</b><span>Aderência estimada</span></div>
+<div class="metric"><b id="alinhados">0</b><span>Pontos alinhados</span></div>
+<div class="metric"><b id="alertas">0</b><span>Pontos de atenção</span></div>
+</div><div class="progress"><div id="barra"></div></div>
+<p id="resumo" class="feedback"></p>
+<h2 style="margin-top:20px">Transcrição com destaques</h2>
+<div class="legend"><span><i class="dot" style="background:#16834a"></i>Alinhado / positivo</span><span><i class="dot" style="background:#c43d3d"></i>Desalinhado / atenção</span></div>
+<div id="marcada" class="transcript"></div>
+<h2 style="margin-top:20px">O que revisar</h2><ul id="pontos"></ul>
+<h2 style="margin-top:20px">Sugestão para melhorar</h2><div id="sugestao" class="feedback"></div>
+<div class="actions"><button class="btn light" id="copiar">Copiar análise</button><button class="btn light" onclick="window.print()">Imprimir / salvar PDF</button></div>
+</section>
+<section class="panel">
+<h2>Como interpretar</h2>
+<p class="small">A análise desta versão é automática e combina sinais linguísticos, padrões de comunicação e um checklist de qualidade. Ela serve como apoio para reflexão, não como julgamento definitivo da conversa. Uma frase pode depender do contexto, do tom de voz e do histórico da situação. Revise os destaques antes de usar o feedback.</p>
+</section>
+</main><footer>Feedback Certo • Ferramenta de apoio à liderança e ao desenvolvimento de equipes</footer>
+<script>
+const objetivos={
+positivo:"Reconhecer um comportamento ou resultado específico, explicar seu impacto e incentivar sua continuidade.",
+construtivo:"Apontar uma oportunidade de melhoria com respeito, fatos, orientação e apoio.",
+corretivo:"Deixar claro o procedimento esperado, o desvio observado, seu impacto e a correção necessária.",
+avaliativo:"Analisar resultados com critérios, evidências, metas, pontos fortes e oportunidades.",
+imediato:"Tratar um fato recente com objetividade, sem humilhar ou generalizar.",
+desenvolvimento:"Conversar sobre competências, aspirações, aprendizado e próximos passos.",
+360:"Considerar percepções de diferentes fontes, com exemplos concretos e abertura ao diálogo.",
+reconhecimento:"Valorizar uma contribuição concreta e explicar por que ela foi importante.",
+reforco:"Reforçar a prática que deve continuar e mostrar seus benefícios.",
+coaching:"Fazer perguntas abertas, ouvir e apoiar a pessoa a construir suas próprias soluções.",
+feedforward:"Focar no futuro, em ações observáveis e acordos práticos, sem ficar preso à culpa.",
+redirecionamento:"Reorientar prioridades e alinhar esforço, responsabilidades e resultados esperados.",
+entre_pares:"Promover troca respeitosa, específica e colaborativa entre colegas."
+};
+const rules={
+positivo:{good:["obrigado","parabéns","reconheço","excelente","muito bem","bom trabalho","resultado","contribuição","organização","comprometimento","dedicação","superou","ajudou","impacto positivo","continue","mantenha"],bad:["mas você","porém","só que","nunca faz","sempre erra","incompetente","irresponsável","não serve","ridículo","vergonha","péssimo","ameaço","se não fizer","isso é obrigação"]},
+construtivo:{good:["oportunidade de melhoria","podemos melhorar","sugiro","vamos trabalhar","próximo passo","como posso ajudar","o que você acha","percebi","observei","impacto","combinar","desenvolver","aprender"],bad:["você é","incapaz","incompetente","burro","sempre","nunca","vergonha","não tem jeito","não presta","ameaça","castigo"]},
+corretivo:{good:["procedimento","padrão esperado","o que aconteceu","foi identificado","precisamos corrigir","a partir de agora","conferir","evitar recorrência","impacto","orientação","prazo","combinado"],bad:["você é incompetente","burro","inútil","vergonha","não serve","vou acabar com","todo mundo erra por sua culpa","sempre faz isso","nunca aprende"]},
+avaliativo:{good:["meta","indicador","resultado","período","evidência","dados","desempenho","critério","ponto forte","oportunidade","comparado","objetivo","evolução"],bad:["acho que você é","não gosto de você","todo mundo diz","sempre","nunca","sem exemplo","sem critério","incompetente"]},
+imediato:{good:["agora","há pouco","acabou de acontecer","neste momento","nesta situação","observei","vamos corrigir","para evitar","obrigado por","precisamos"],bad:["na frente de todos","vergonha","humilhar","sempre faz","nunca aprende","incompetente","ameaço"]},
+desenvolvimento:{good:["objetivo profissional","carreira","competência","capacitação","treinamento","aprender","desenvolver","próximo desafio","plano","meta de desenvolvimento","interesse","potencial","acompanhar"],bad:["você não tem futuro","não vai crescer","não nasceu para isso","incapaz","não adianta tentar","sem chance"]},
+"360":{good:["colegas","equipe","liderança","diferentes perspectivas","percepções","exemplos","pontos de vista","escutar","autoavaliação","clientes","contribuição","contexto"],bad:["todo mundo acha","ninguém gosta","fofoca","ouvi dizer","todos reclamam","sem exemplo","julgamento"]},
+reconhecimento:{good:["quero reconhecer","agradecer","contribuição","iniciativa","resultado","dedicação","atitude","impacto","cliente","equipe","parabéns","merece destaque"],bad:["mas não se acostume","foi sua obrigação","qualquer um faria","não foi nada","só dessa vez"]},
+reforco:{good:["continue","mantenha","repita","essa prática","bom exemplo","padrão","consistência","resultado","impacto","ajudou a equipe","qualidade"],bad:["não precisa entender","foi sorte","não importa como","mas você nunca"]},
+coaching:{good:["o que você acha","como você","o que poderia","quais opções","o que aprendeu","qual seria","como posso apoiar","o que faria diferente","qual seu plano","escutar"],bad:["a única solução","faça porque eu mando","não questione","eu sei tudo","você não pensa","não quero ouvir"]},
+feedforward:{good:["da próxima vez","no próximo","daqui para frente","a partir de agora","sugiro que","vamos combinar","próxima oportunidade","plano de ação","experimente","futuro"],bad:["você estragou tudo","ficar remoendo","não tem solução","só quero falar do passado","culpa sua"]},
+redirecionamento:{good:["prioridade","foco","alinhamento","objetivo","prazo","responsabilidade","reorganizar","direcionar","resultado esperado","vamos ajustar"],bad:["você não serve","tudo que faz está errado","se vira","não me interessa","inútil"]},
+entre_pares:{good:["podemos conversar","percebi","na minha visão","como podemos","preciso alinhar","te ouvir","obrigado","vamos combinar","respeito","colaboração"],bad:["você sempre","você nunca","não sabe nada","manda quem pode","fofoca","humilhação","incompetente"]}
+};
+const $=id=>document.getElementById(id);
+$("tipo").addEventListener("change",()=>{$("objetivo").textContent=objetivos[$("tipo").value]});
+$("objetivo").textContent=objetivos[$("tipo").value];
+let recognition=null,recording=false;
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang="pt-BR";recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let final="",interim="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript+" ";else interim+=e.results[i][0].transcript}if(final)$("fala").value+=final;$("status").textContent=recording?"Ouvindo… "+interim:"Transcrição atualizada.";};recognition.onerror=e=>$("status").textContent="Não foi possível transcrever: "+e.error+". Você pode digitar o texto manualmente.";recognition.onend=()=>{if(recording){try{recognition.start()}catch(e){}}};}
+$("gravar").onclick=()=>{if(!recognition){$("status").textContent="Este navegador não oferece reconhecimento de voz. Tente Chrome atualizado ou digite a fala.";return}try{recording=true;recognition.start();$("gravar").disabled=true;$("parar").disabled=false;$("status").textContent="Microfone ativo. Fale naturalmente em português."; }catch(e){$("status").textContent="Não foi possível iniciar. Verifique a permissão do microfone."}};
+$("parar").onclick=()=>{recording=false;if(recognition)recognition.stop();$("gravar").disabled=false;$("parar").disabled=true;$("status").textContent="Gravação encerrada. Revise a transcrição antes de analisar."};
+$("limpar").onclick=()=>{$("fala").value="";$("resultado").classList.add("hidden");$("status").textContent="Texto limpo."};
+function sound(ok){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.type="sine";osc.frequency.setValueAtTime(ok?660:220,ctx.currentTime);if(ok)osc.frequency.setValueAtTime(880,ctx.currentTime+.12);gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+(ok?.28:.22));osc.start();osc.stop(ctx.currentTime+(ok?.3:.24));setTimeout(()=>ctx.close(),500)}catch(e){}}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function analyze(){
+ const text=$("fala").value.trim(),type=$("tipo").value;if(!text){$("status").textContent="Digite ou grave uma fala antes de analisar.";return}
+ const r=rules[type],lower=text.toLocaleLowerCase("pt-BR"),hitsGood=r.good.filter(x=>lower.includes(x)),hitsBad=r.bad.filter(x=>lower.includes(x));
+ const words=lower.split(/\s+/).length,hasFact=/\b(percebi|observei|identifiquei|aconteceu|foi|resultado|meta|indicador|exemplo)\b/.test(lower),hasImpact=/\b(impacto|resultado|ajudou|evitou|gerou|contribuiu|porque|pois)\b/.test(lower),hasAction=/\b(vamos|sugiro|combine|combinar|continue|mantenha|próxima|daqui para frente|a partir de agora|como posso ajudar)\b/.test(lower);
+ let score=45+Math.min(35,hitsGood.length*9)+(hasFact?6:0)+(hasImpact?6:0)+(hasAction?7:0)-Math.min(55,hitsBad.length*18);
+ if(words<12)score-=8;if(words>25)score+=3;score=Math.max(0,Math.min(100,score));
+ const flags=[];
+ // Contextual warning patterns: these are indicators, not definitive judgments.
+ const contextChecks = [
+   {re:/\\b(mas|porém|só que|entretanto)\\b/i, note:"Há uma expressão de contraste (como “mas” ou “porém”). Em um feedback positivo ou de reconhecimento, ela pode anular o elogio; considere separar o reconhecimento de uma conversa de melhoria."},
+   {re:/\\b(sempre|nunca|todo mundo|ninguém|toda vez)\\b/i, note:"Há uma generalização. Prefira descrever um episódio específico, com data, situação e comportamento observável."},
+   {re:/\\b(você é|você não tem|você não sabe|você não consegue)\\b/i, note:"A frase pode rotular a pessoa em vez de descrever um comportamento. Fale sobre a ação observada e seu efeito, não sobre a identidade do colaborador."},
+   {re:/\\b(tem que|deve|obrigação|porque eu mando)\\b/i, note:"A linguagem pode soar impositiva. Explique o padrão esperado, o motivo e abra espaço para confirmar entendimento."},
+   {re:/\\b(ameaç|demit|castig|puniç|vergonha|ridículo|inútil|burro|incompetente)\\b/i, note:"Aparece linguagem potencialmente humilhante ou ameaçadora. Retire ataques pessoais e conduza a conversa com respeito e objetividade."},
+   {re:/\\b(obrigado|parabéns|reconheço|excelente|bom trabalho)\\b/i, note:"Há sinal de reconhecimento. Para torná-lo mais forte, especifique exatamente qual atitude ou resultado merece reconhecimento."}
+ ];
+ contextChecks.forEach(c=>{if(c.re.test(text))flags.push(c.note)});
+ hitsBad.forEach(x=>flags.push("Expressão de atenção: “"+x+"”. Pode soar ofensiva, acusatória, ameaçadora ou contradizer o objetivo escolhido. Reescreva com foco em fatos e comportamento."));
+ if(!hasFact)flags.push("Faltou um fato ou exemplo observável. Diga o que aconteceu, quando e em qual situação.");
+ if(!hasImpact)flags.push("Explique o impacto da atitude ou do resultado na equipe, no cliente ou na operação.");
+ if(!hasAction)flags.push("Inclua um encaminhamento: reconhecimento a manter, orientação, pergunta ou próximo passo, conforme o objetivo.");
+ if(!hitsGood.length)flags.push("Não encontrei sinais linguísticos claros do objetivo selecionado (“"+$("tipo").selectedOptions[0].text+"”). Torne a intenção mais explícita.");
+ $("nota").textContent=score+"%";$("alinhados").textContent=hitsGood.length+(hasFact?1:0)+(hasImpact?1:0)+(hasAction?1:0);$("alertas").textContent=flags.length;
+ $("cFato").textContent=hasFact?"✓":"Falta";$("cImpacto").textContent=hasImpact?"✓":"Falta";$("cAcao").textContent=hasAction?"✓":"Falta";
+ $("barra").style.width=score+"%";$("barra").style.background=score>=70?"#16834a":score>=45?"#d18b17":"#c43d3d";
+ $("resumo").textContent=score>=80?"Boa aderência aparente: sua fala apresenta sinais compatíveis com o objetivo. Confira os destaques e o contexto antes de conversar.":score>=55?"Aderência parcial: há elementos adequados, mas alguns pontos podem ser ajustados para alcançar melhor o objetivo.":"Atenção: a fala pode não estar suficientemente alinhada ao objetivo escolhido. Revise os pontos abaixo antes de utilizá-la.";
+ $("pontos").innerHTML=flags.map(x=>"<li>"+esc(x)+"</li>").join("");
+ let marked=esc(text);
+ // mark detected good/bad phrases, longest first
+ [...hitsGood.map(x=>({x,cls:"good"})),...hitsBad.map(x=>({x,cls:"bad"}))].sort((a,b)=>b.x.length-a.x.length).forEach(o=>{
+   const re=new RegExp(o.x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+   marked=marked.replace(re,m=>"<mark class='"+o.cls+"'>"+m+"</mark>");
+ });
+ $("marcada").innerHTML=marked;
+ const suggestions={
+ positivo:"“Quero reconhecer [comportamento específico]. Isso contribuiu para [impacto]. Obrigado pelo cuidado. Continue mantendo essa prática.”",
+ construtivo:"“Observei [fato específico]. Isso impactou [resultado]. Podemos trabalhar em [melhoria]? Como posso apoiar você nesse próximo passo?”",
+ corretivo:"“Na situação [contexto], o procedimento esperado era [padrão], mas ocorreu [fato]. Isso gerou [impacto]. A partir de agora, precisamos [ação concreta].”",
+ avaliativo:"“Neste período, o resultado foi [dado] diante da meta [meta]. Seu ponto forte foi [exemplo] e a oportunidade é [ponto]. Vamos acompanhar [indicador]?”",
+ imediato:"“Agora há pouco, observei [fato]. Para evitar [impacto], vamos ajustar [ação] neste momento. Ficou claro o procedimento?”",
+ desenvolvimento:"“Você demonstrou [competência]. Qual habilidade gostaria de desenvolver? Podemos definir uma meta, treinamento e data para acompanhar.”",
+ "360":"“Quero reunir sua percepção e exemplos de diferentes pessoas que trabalham com você. O que está funcionando e o que podemos melhorar?”",
+ reconhecimento:"“Quero reconhecer [contribuição concreta]. Ela foi importante porque [impacto]. Obrigado por essa iniciativa.”",
+ reforco:"“A prática de [comportamento] gerou [benefício]. Continue seguindo esse padrão, pois ele fortalece [resultado].”",
+ coaching:"“Como você avalia essa situação? Que alternativas enxerga? Qual ação pretende testar e de que apoio precisa?”",
+ feedforward:"“Na próxima oportunidade, experimente [ação específica]. Isso pode ajudar a alcançar [resultado]. Vamos combinar como acompanhar?”",
+ redirecionamento:"“Nossa prioridade é [objetivo]. Vamos reorganizar [atividade] e alinhar [responsável/prazo] para alcançar [resultado].”",
+ entre_pares:"“Quero compartilhar uma percepção sobre [situação]. Como você viu o ocorrido? Podemos combinar [ação] para trabalharmos melhor juntos?”"
+ };
+ $("sugestao").textContent=suggestions[type];$("resultado").classList.remove("hidden");sound(score>=70);
+}
+$("analisar").onclick=analyze;
+$("ouvir").onclick=()=>{const t=$("fala").value.trim();if(!t)return;$("status").textContent="Reproduzindo com a voz em português disponível no seu dispositivo…"; if(!("speechSynthesis" in window)){$("status").textContent="Leitura em voz alta não disponível neste navegador.";return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=0.94;u.pitch=1;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith("pt-br"))||voices.find(x=>x.lang.toLowerCase().startsWith("pt"));if(v)u.voice=v;speechSynthesis.speak(u)};
+$("pararVoz").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel()};
+$("copiar").onclick=()=>{const t="Feedback: "+$("tipo").selectedOptions[0].text+"\nAderência estimada: "+$("nota").textContent+"\n"+$("resumo").textContent+"\nPontos de atenção:\n"+$("pontos").innerText+"\nSugestão:\n"+$("sugestao").innerText;navigator.clipboard?.writeText(t).then(()=>$("status").textContent="Análise copiada.").catch(()=>$("status").textContent="Não foi possível copiar automaticamente.")};
+</script></body></html>
